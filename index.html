@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0a12">
+    <title>Commander in Chief - A Political Choice Game</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Title Screen -->
+    <div id="titleScreen" class="screen active">
+        <div class="title-content">
+            <div class="title-badge">A POLITICAL CHOICE GAME</div>
+            <h1 class="title-main">COMMANDER<br>IN CHIEF</h1>
+            <p class="title-sub">Every decision shapes the nation. Every choice has consequences.</p>
+            <button id="btnNewGame" class="btn-primary" onclick="startNewGame()">NEW GAME</button>
+            <button id="btnContinue" class="btn-secondary" onclick="continueGame()" style="display:none">CONTINUE</button>
+        </div>
+        <div class="title-stars"></div>
+    </div>
+
+    <!-- Character Creator -->
+    <div id="creatorScreen" class="screen">
+        <div class="creator-panel">
+            <h2>CREATE YOUR CHARACTER</h2>
+            <div class="creator-grid">
+                <div class="creator-preview">
+                    <canvas id="creatorCanvas" width="300" height="500"></canvas>
+                </div>
+                <div class="creator-options">
+                    <div class="creator-field">
+                        <label>YOUR NAME</label>
+                        <input type="text" id="playerName" placeholder="Enter your name..." maxlength="20" value="Alex">
+                    </div>
+                    <div class="creator-field">
+                        <label>GENDER</label>
+                        <div class="option-row" id="genderOptions">
+                            <button class="opt-btn active" data-val="male" onclick="setCreatorOption('gender','male',this)">Male</button>
+                            <button class="opt-btn" data-val="female" onclick="setCreatorOption('gender','female',this)">Female</button>
+                        </div>
+                    </div>
+                    <div class="creator-field">
+                        <label>SKIN TONE</label>
+                        <div class="option-row" id="skinOptions">
+                            <button class="color-btn active" style="background:#FDDBB4" data-val="0" onclick="setCreatorOption('skinTone',0,this)"></button>
+                            <button class="color-btn" style="background:#E8B98D" data-val="1" onclick="setCreatorOption('skinTone',1,this)"></button>
+                            <button class="color-btn" style="background:#D4956B" data-val="2" onclick="setCreatorOption('skinTone',2,this)"></button>
+                            <button class="color-btn" style="background:#B07050" data-val="3" onclick="setCreatorOption('skinTone',3,this)"></button>
+                            <button class="color-btn" style="background:#8B5E3C" data-val="4" onclick="setCreatorOption('skinTone',4,this)"></button>
+                            <button class="color-btn" style="background:#5C3A1E" data-val="5" onclick="setCreatorOption('skinTone',5,this)"></button>
+                        </div>
+                    </div>
+                    <div class="creator-field">
+                        <label>HAIR STYLE</label>
+                        <div class="option-row" id="hairStyleOptions">
+                            <button class="opt-btn active" data-val="0" onclick="setCreatorOption('hairStyle',0,this)">Short</button>
+                            <button class="opt-btn" data-val="1" onclick="setCreatorOption('hairStyle',1,this)">Medium</button>
+                            <button class="opt-btn" data-val="2" onclick="setCreatorOption('hairStyle',2,this)">Long</button>
+                            <button class="opt-btn" data-val="3" onclick="setCreatorOption('hairStyle',3,this)">Buzz</button>
+                            <button class="opt-btn" data-val="4" onclick="setCreatorOption('hairStyle',4,this)">Curly</button>
+                        </div>
+                    </div>
+                    <div class="creator-field">
+                        <label>HAIR COLOR</label>
+                        <div class="option-row" id="hairColorOptions">
+                            <button class="color-btn active" style="background:#2C1B0E" data-val="0" onclick="setCreatorOption('hairColor',0,this)"></button>
+                            <button class="color-btn" style="background:#6B3A2A" data-val="1" onclick="setCreatorOption('hairColor',1,this)"></button>
+                            <button class="color-btn" style="background:#C4944A" data-val="2" onclick="setCreatorOption('hairColor',2,this)"></button>
+                            <button class="color-btn" style="background:#E8D5A3" data-val="3" onclick="setCreatorOption('hairColor',3,this)"></button>
+                            <button class="color-btn" style="background:#8C8C8C" data-val="4" onclick="setCreatorOption('hairColor',4,this)"></button>
+                            <button class="color-btn" style="background:#B8342A" data-val="5" onclick="setCreatorOption('hairColor',5,this)"></button>
+                        </div>
+                    </div>
+                    <div class="creator-field">
+                        <label>SUIT COLOR</label>
+                        <div class="option-row" id="suitOptions">
+                            <button class="color-btn active" style="background:#1a1a2e" data-val="0" onclick="setCreatorOption('suitColor',0,this)"></button>
+                            <button class="color-btn" style="background:#2d3436" data-val="1" onclick="setCreatorOption('suitColor',1,this)"></button>
+                            <button class="color-btn" style="background:#0c2461" data-val="2" onclick="setCreatorOption('suitColor',2,this)"></button>
+                            <button class="color-btn" style="background:#6c1d1d" data-val="3" onclick="setCreatorOption('suitColor',3,this)"></button>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="finishCreator()" style="margin-top:20px;width:100%">BEGIN YOUR STORY</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div id="statsBar" class="hidden">
+        <div class="stat-item">
+            <span class="stat-icon">👤</span>
+            <span class="stat-label">Approval</span>
+            <div class="stat-bar-wrap">
+                <div class="stat-bar" id="barApproval" style="width:50%"></div>
+            </div>
+            <span class="stat-val" id="valApproval">50%</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-icon">📈</span>
+            <span class="stat-label">Economy</span>
+            <div class="stat-bar-wrap">
+                <div class="stat-bar econ" id="barEconomy" style="width:50%"></div>
+            </div>
+            <span class="stat-val" id="valEconomy">50</span>
+        </div>
+        <div class="stat-item gem-display">
+            <span class="gem-icon">💎</span>
+            <span class="gem-count" id="gemCount">50</span>
+            <button class="gem-plus" onclick="openGemStore()">+</button>
+        </div>
+        <div class="chapter-indicator" id="chapterIndicator">Chapter 1</div>
+    </div>
+
+    <!-- Dialogue Box -->
+    <div id="dialogueBox" class="hidden">
+        <div class="dialogue-inner">
+            <div class="speaker-name" id="speakerName"></div>
+            <div class="dialogue-text" id="dialogueText"></div>
+            <div class="dialogue-tap" id="tapPrompt">Tap to continue ▸</div>
+        </div>
+    </div>
+
+    <!-- Choice Panel -->
+    <div id="choicePanel" class="hidden">
+        <div class="choices-container" id="choicesContainer"></div>
+    </div>
+
+    <!-- News Ticker -->
+    <div id="newsTicker" class="hidden">
+        <div class="news-badge">BREAKING NEWS</div>
+        <div class="news-text" id="newsText"></div>
+    </div>
+
+    <!-- Chapter Title Overlay -->
+    <div id="chapterOverlay" class="hidden">
+        <div class="chapter-num" id="chapterNum"></div>
+        <div class="chapter-title" id="chapterTitle"></div>
+    </div>
+
+    <!-- Gem Store Modal -->
+    <div id="gemStore" class="hidden">
+        <div class="modal-overlay" onclick="closeGemStore()"></div>
+        <div class="store-panel">
+            <h2>GEM STORE</h2>
+            <p class="store-sub">Unlock premium choices to shape your destiny</p>
+            <div class="store-items">
+                <div class="store-item" onclick="buyGems(25)">
+                    <div class="gem-amount">💎 25</div>
+                    <div class="gem-price">$0.99</div>
+                </div>
+                <div class="store-item popular" onclick="buyGems(75)">
+                    <div class="gem-badge">POPULAR</div>
+                    <div class="gem-amount">💎 75</div>
+                    <div class="gem-price">$2.99</div>
+                </div>
+                <div class="store-item" onclick="buyGems(200)">
+                    <div class="gem-amount">💎 200</div>
+                    <div class="gem-price">$6.99</div>
+                </div>
+                <div class="store-item" onclick="buyGems(500)">
+                    <div class="gem-badge">BEST VALUE</div>
+                    <div class="gem-amount">💎 500</div>
+                    <div class="gem-price">$14.99</div>
+                </div>
+            </div>
+            <button class="btn-secondary" onclick="closeGemStore()" style="margin-top:15px">CLOSE</button>
+            <p class="store-note">Demo mode - gems are free!</p>
+        </div>
+    </div>
+
+    <!-- Stats Detail Modal -->
+    <div id="statsModal" class="hidden">
+        <div class="modal-overlay" onclick="closeStatsModal()"></div>
+        <div class="stats-detail-panel">
+            <h2>PRESIDENTIAL DASHBOARD</h2>
+            <div class="detail-stats" id="detailStats"></div>
+            <button class="btn-secondary" onclick="closeStatsModal()" style="margin-top:15px">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- Ending Screen -->
+    <div id="endingScreen" class="screen">
+        <div class="ending-content">
+            <div class="ending-badge" id="endingBadge"></div>
+            <h1 class="ending-title" id="endingTitle"></h1>
+            <p class="ending-text" id="endingText"></p>
+            <div class="ending-stats" id="endingStats"></div>
+            <button class="btn-primary" onclick="startNewGame()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <!-- Transition Overlay -->
+    <div id="transitionOverlay"></div>
+
+    <script src="game.js"></script>
+</body>
+</html>
